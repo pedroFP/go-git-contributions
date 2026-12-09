@@ -7,7 +7,6 @@ import (
 	"io"
 	"log"
 	"os"
-	"os/user"
 	"slices"
 	"strings"
 )
@@ -21,12 +20,12 @@ func scan(folder string) {
 }
 
 func getDotFilePath() string {
-	usr, err := user.Current()
+	currentDir, err := os.Getwd()
 	if err != nil {
 		log.Fatal(err)
 	}
 
-	dotFile := usr.HomeDir + "/.gogitlocalstats"
+	dotFile := currentDir + "/.gogitlocalstats"
 
 	return dotFile
 }
