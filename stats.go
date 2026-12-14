@@ -10,13 +10,18 @@ import (
 )
 
 const (
-	daysInLastSixMonths = 183
-	outOfRange          = 99999
+	daysInLastSixMonths  = 183
+	outOfRange           = 99999
+	weeksInLastSixMonths = 26
 )
 
+type column []int
+
 func stats(email string) {
+	fmt.Println("HELLOW STATS.GO")
 	commits := processRepositories(email)
 	fmt.Println(commits)
+
 	printCommitsStats(commits)
 }
 
@@ -85,7 +90,7 @@ func printCommitsStats(commits map[int]int) {
 	printCells(cols)
 }
 
-func sortMapIntoSlice(commits map[int]int) any {
+func sortMapIntoSlice(commits map[int]int) []int {
 	var keys []int
 	for k := range commits {
 		keys = append(keys, k)
@@ -95,12 +100,104 @@ func sortMapIntoSlice(commits map[int]int) any {
 	return keys
 }
 
-func buildCols(keys any, commits map[int]int) any {
-	panic("unimplemented")
+func buildCols(keys []int, commits map[int]int) map[int]column {
+	cols := make(map[int]column)
+	col := column{}
+
+	for _, k := range keys {
+		week := int(k / 7)
+		dayinweek := k % 7
+
+		if dayinweek == 0 {
+			col = column{}
+		}
+
+		col = append(col, commits[k])
+
+		if dayinweek == 6 {
+			cols[week] = col
+		}
+	}
+
+	return cols
 }
 
-func printCells(cols any) {
-	panic("unimplemented")
+func printCells(cols map[int]column) {
+	printMonths()
+
+	for j := 6; j >= 0; j-- {
+		for i := weeksInLastSixMonths + 1; i >= 0; i-- {
+			if i == weeksInLastSixMonths+1 {
+				printDayCol(j)
+			}
+
+			if col, ok := cols[i]; ok {
+				printCell(col[j], true)
+				continue
+			} else {
+				if len(col) > j {
+					printCell(col[j], false)
+					continue
+				}
+			}
+			printCell(0, false)
+		}
+		fmt.Printf("\n")
+	}
+}
+
+func printMonths() {
+	week := getBeginningOfDay(time.Now()).Add(-(daysInLastSixMonths * time.Hour * 24))
+	month := week.Month()
+	fmt.Printf("         ")
+	for {
+		if week.Month() != month {
+			fmt.Printf("%s ", week.Month().String()[:3])
+		} else {
+			fmt.Printf("        ")
+		}
+	}
+}
+
+func printDayCol(day int) {
+	out := "    "
+	switch day {
+	case 1:
+		out = " Mon "
+	case 3:
+		out = " Wed "
+	case 5:
+		out = " Fri "
+	}
+
+	fmt.Print(out)
+}
+
+func printCell(val int, isToday bool) {
+	escape := "\033[0;37;30m"
+
+	switch {
+	case val > 0 && val < 5:
+		escape = "\033[1;30;47m"
+	case val >= 5 && val < 10:
+		escape = "\033[1;30;43m"
+	case val >= 10:
+		escape = "\033[1;30;42m"
+	}
+
+	if val == 0 {
+		fmt.Print(escape + "  - " + "\033[0m")
+	}
+
+	str := "  %d "
+	switch {
+	case val >= 10:
+		str = " %d "
+	case val >= 100:
+		str = " %d "
+	}
+
+	fmt.Printf(escape+str+"\033[0m", val)
 }
 
 func countDaysSinceDate(date time.Time) int {
