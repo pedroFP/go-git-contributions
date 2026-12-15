@@ -18,10 +18,7 @@ const (
 type column []int
 
 func stats(email string) {
-	fmt.Println("HELLOW STATS.GO")
 	commits := processRepositories(email)
-	fmt.Println(commits)
-
 	printCommitsStats(commits)
 }
 
@@ -130,14 +127,16 @@ func printCells(cols map[int]column) {
 			if i == weeksInLastSixMonths+1 {
 				printDayCol(j)
 			}
-
 			if col, ok := cols[i]; ok {
-				printCell(col[j], true)
-				continue
-			} else {
-				if len(col) > j {
-					printCell(col[j], false)
+				// special case today
+				if i == 0 && j == calcOffset()-1 {
+					printCell(col[j], true)
 					continue
+				} else {
+					if len(col) > j {
+						printCell(col[j], false)
+						continue
+					}
 				}
 			}
 			printCell(0, false)
@@ -156,7 +155,13 @@ func printMonths() {
 		} else {
 			fmt.Printf("        ")
 		}
+
+		week = week.Add(7 * time.Hour * 24)
+		if week.After(time.Now()) {
+			break
+		}
 	}
+	fmt.Println("\n")
 }
 
 func printDayCol(day int) {
@@ -185,8 +190,13 @@ func printCell(val int, isToday bool) {
 		escape = "\033[1;30;42m"
 	}
 
+	if isToday {
+		escape = "\033[1;37;45m"
+	}
+
 	if val == 0 {
 		fmt.Print(escape + "  - " + "\033[0m")
+		return
 	}
 
 	str := "  %d "
