@@ -3,19 +3,11 @@ excercise from https://flaviocopes.com/go-git-contributions/
 ```bash
 $ go run . --add=/home/pedro/golang-note-app
 ```
-```
 
 
 ```bash
 $ go run . --email=pedro.araya.labra@protonmail.com
 ```
-```
-```
-
-```
-```
-```
-
 
 ```
                      Jul             Aug                 Sep             Oct             Nov                 Dec     
