@@ -152,8 +152,9 @@ func printMonths() {
 	for {
 		if week.Month() != month {
 			fmt.Printf("%s ", week.Month().String()[:3])
+			month = week.Month()
 		} else {
-			fmt.Printf("        ")
+			fmt.Printf("    ")
 		}
 
 		week = week.Add(7 * time.Hour * 24)
@@ -161,7 +162,7 @@ func printMonths() {
 			break
 		}
 	}
-	fmt.Println("\n")
+	fmt.Printf("\n")
 }
 
 func printDayCol(day int) {
