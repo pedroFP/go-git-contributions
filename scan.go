@@ -10,7 +10,7 @@ import (
 	"strings"
 )
 
-func Scan(folder string) {
+func scan(folder string) {
 	fmt.Print("Found folders:\n\n")
 	repositories := scanGitFolders(make([]string, 0), folder)
 	fmt.Println(repositories)
